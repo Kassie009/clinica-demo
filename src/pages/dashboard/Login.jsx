@@ -38,7 +38,6 @@ export default function Login() {
       <div className="w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center">
           <Logo light />
-          <p className="mt-2 text-xs text-navy-200">{t('demo.badge')}</p>
         </div>
 
         <form onSubmit={submit} className="rounded-3xl bg-white p-7 shadow-2xl">
