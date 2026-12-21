@@ -50,6 +50,7 @@ function seed() {
 const StoreContext = createContext(null)
 
 function load() {
+  if (typeof localStorage === 'undefined') return null
   try {
     const raw = JSON.parse(localStorage.getItem(KEY))
     if (raw?.appointments && raw?.services) return raw

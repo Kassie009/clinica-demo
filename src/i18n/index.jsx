@@ -5,9 +5,10 @@ import { en } from './en'
 const LanguageContext = createContext(null)
 
 const KEY = 'onvexa_demo_lang'
+const hasStorage = typeof window !== 'undefined'
 
 export function LanguageProvider({ children }) {
-  const [lang, setLang] = useState(() => localStorage.getItem(KEY) || 'es')
+  const [lang, setLang] = useState(() => (hasStorage && localStorage.getItem(KEY)) || 'es')
 
   useEffect(() => {
     localStorage.setItem(KEY, lang)

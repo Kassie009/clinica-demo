@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/entry-ssg.jsx --outDir dist-ssr && node scripts/ssg.mjs",
     "lint": "oxlint",
     "preview": "vite preview"
   },

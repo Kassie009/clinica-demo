@@ -37,6 +37,9 @@ Abre http://localhost:5173
 - React 19 + Vite 8
 - Tailwind CSS 4 (@tailwindcss/vite)
 - react-router-dom, lucide-react
+- **SSG de páginas públicas**: `npm run build` prerendereiza `/`, `/agendar` y `/aviso-privacidad`
+  a HTML estático (`scripts/ssg.mjs`), con título y descripción por ruta para SEO. El tablero
+  queda como SPA detrás del login (no se indexa).
 
 ## Estado
 
