@@ -5,8 +5,8 @@ export const CLINIC = {
   name: { es: 'Clínica Dental Demo', en: 'Demo Dental Clinic' },
   city: 'San Luis Río Colorado, Sonora',
   address: 'Av. Malecón 1201, Col. Centro, San Luis Río Colorado, Son.',
-  phone: '+52 633 123 4567',
-  whatsapp: '526331234567', // número ficticio para el enlace wa.me
+  phone: '+52 653 145 9903',
+  whatsapp: '526531459903', // número de WhatsApp de la clínica (enlace wa.me)
   email: 'contacto@clinicadentaldemo.mx',
   hours: [
     { day: { es: 'Lunes a Viernes', en: 'Monday to Friday' }, time: { es: '9:00 – 18:00 h', en: '9:00 AM – 6:00 PM' } },
