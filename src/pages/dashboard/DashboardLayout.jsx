@@ -106,7 +106,7 @@ export default function DashboardLayout() {
         </main>
 
         <footer className="px-6 pb-4 text-center text-[11px] text-navy-400">
-          {t(`db.role.${user?.role}`)}
+          {t('demo.badge')} · {t(`db.role.${user?.role}`)}
         </footer>
       </div>
     </div>

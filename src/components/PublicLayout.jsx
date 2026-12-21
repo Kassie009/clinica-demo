@@ -46,6 +46,11 @@ export default function PublicLayout() {
 
   return (
     <div className="flex min-h-dvh flex-col">
+      {/* Demo marcada visiblemente (regla de demo de Onvexa) */}
+      <div className="bg-navy-950 px-4 py-1.5 text-center text-[11px] font-medium tracking-wide text-navy-100 sm:text-xs">
+        {t('demo.badge')}
+      </div>
+
       <header className="sticky top-0 z-40 border-b border-navy-100 bg-white/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
           <Link to="/" aria-label={t('brand.name')}>
@@ -125,7 +130,7 @@ export default function PublicLayout() {
           </div>
         </div>
         <div className="border-t border-navy-100 px-4 py-4 text-center text-xs text-navy-600">
-          © {new Date().getFullYear()} {t('brand.name')} · {t('footer.rights')}
+          © {new Date().getFullYear()} {t('brand.name')} · {t('footer.demo')} · {t('footer.rights')}
         </div>
       </footer>
 
