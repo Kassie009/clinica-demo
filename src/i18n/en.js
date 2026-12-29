@@ -40,6 +40,7 @@ export const en = {
   'us.s2.text': 'You get a message with your appointment details. You can write to us before crossing.',
   'us.s3.title': 'Cross and smile',
   'us.s3.text': 'We are downtown San Luis Río Colorado. Prices in pesos, clearly published.',
+  'us.step': 'Step',
 
   // Reviews
   'reviews.title': 'What our patients say',

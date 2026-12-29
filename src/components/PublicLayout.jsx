@@ -47,7 +47,7 @@ export default function PublicLayout() {
   return (
     <div className="flex min-h-dvh flex-col">
       {/* Demo marcada visiblemente (regla de demo de Onvexa) */}
-      <div className="bg-navy-950 px-4 py-1.5 text-center text-[11px] font-medium tracking-wide text-navy-100 sm:text-xs">
+      <div className="bg-navy-950 px-4 py-1.5 text-center text-xs font-medium tracking-wide text-navy-100 sm:text-sm">
         {t('demo.badge')}
       </div>
 
@@ -160,7 +160,7 @@ export default function PublicLayout() {
 function BottomLink({ to, icon, label, hash }) {
   if (hash)
     return (
-      <Link to={to} className="flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium text-navy-800">
+      <Link to={to} className="flex flex-col items-center gap-0.5 py-2 text-xs font-medium text-navy-800">
         {icon}
         {label}
       </Link>
@@ -170,7 +170,7 @@ function BottomLink({ to, icon, label, hash }) {
       to={to}
       end
       className={({ isActive }) =>
-        `flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${
+        `flex flex-col items-center gap-0.5 py-2 text-xs font-medium ${
           isActive ? 'text-navy-800' : 'text-navy-400'
         }`
       }

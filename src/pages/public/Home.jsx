@@ -6,10 +6,11 @@ import { Link } from 'react-router-dom'
 import { useLang } from '../../i18n'
 import { CLINIC, SERVICES, DOCTORS, REVIEWS, INSURANCES, PAYMENT_METHODS } from '../../data/clinic'
 import { ServiceIcon, WhatsAppGlyph, MapPin, Phone, Clock, ShieldCheck, CalendarCheck, ChevronRight } from '../../components/icons'
+import Reveal from '../../components/Reveal'
 
 function SectionTitle({ title, sub }) {
   return (
-    <div className="mx-auto mb-10 max-w-2xl text-center">
+    <div className="mx-auto mb-8 max-w-2xl text-center">
       <h2 className="text-2xl font-extrabold tracking-tight text-navy-900 sm:text-3xl">{title}</h2>
       <div className="mx-auto mt-2 h-1 w-12 rounded-full bg-navy-800" />
       {sub && <p className="mt-3 text-navy-600">{sub}</p>}
@@ -77,16 +78,14 @@ export default function Home() {
       </div>
 
       {/* 2 · Servicios: carrusel con duración y precio desde (RF-CL-03) */}
-      <section id="servicios" className="scroll-mt-20 bg-surface-2 pt-16 pb-12">
+      <section id="servicios" className="scroll-mt-20 bg-surface-2 pt-14 pb-12">
         <div className="mx-auto max-w-6xl px-4">
           <SectionTitle title={t('services.title')} sub={t('services.subtitle')} />
           {/* Carrusel de servicios: tarjetas compactas, solo informativas */}
-          <div className="thin-scroll -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-5 md:overflow-visible md:px-0">
-            {SERVICES.filter((s) => s.active !== false).map((s) => (
-              <div
-                key={s.id}
-                className="w-[150px] shrink-0 snap-start rounded-2xl border border-navy-100 bg-white p-5 text-center shadow-sm md:w-auto"
-              >
+          <div className="thin-scroll -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0">
+            {SERVICES.filter((s) => s.active !== false).map((s, i) => (
+              <Reveal key={s.id} delay={i * 70} className="w-[150px] shrink-0 snap-start md:w-auto">
+                <div className="h-full rounded-2xl border border-navy-50 bg-white p-5 text-center shadow-sm transition hover:-translate-y-1 hover:shadow-md">
                 <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-navy-50 text-navy-600 transition hover:scale-105">
                   <ServiceIcon name={s.icon} className="h-7 w-7" />
                 </span>
@@ -97,7 +96,7 @@ export default function Home() {
                 <span className="mt-2 inline-block rounded-full bg-navy-50 px-2.5 py-0.5 text-[11px] font-semibold text-navy-600">
                   {s.duration} {t('services.min')}
                 </span>
-                <ul className="mt-3 space-y-1 border-t border-navy-100 pt-3 text-left text-xs text-navy-600">
+                <ul className="mt-3 space-y-1 border-t border-navy-50 pt-3 text-left text-xs text-navy-600">
                   {s.includes[lang].slice(0, 3).map((x) => (
                     <li key={x} className="flex items-start gap-1.5">
                       <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-navy-600/60" />
@@ -105,7 +104,8 @@ export default function Home() {
                     </li>
                   ))}
                 </ul>
-              </div>
+                </div>
+              </Reveal>
             ))}
           </div>
           <p className="mt-2 text-center text-xs text-navy-400 md:hidden">← →</p>
@@ -113,12 +113,13 @@ export default function Home() {
       </section>
 
       {/* Profesionales: mismo fondo que servicios para que fluya como una sola sección */}
-      <section id="profesionales" className="scroll-mt-20 bg-surface-2 pb-16">
+      <section id="profesionales" className="scroll-mt-20 bg-surface-2 pb-14">
         <div className="mx-auto max-w-6xl px-4">
           <SectionTitle title={t('nav.professionals')} />
           <div className="mx-auto grid max-w-4xl gap-5 sm:grid-cols-2">
-            {DOCTORS.map((d) => (
-              <div key={d.id} className="flex overflow-hidden rounded-2xl border border-navy-100 bg-white shadow-sm">
+            {DOCTORS.map((d, i) => (
+              <Reveal key={d.id} delay={i * 100}>
+              <div className="flex overflow-hidden rounded-2xl border border-navy-50 bg-white shadow-sm">
                 <img
                   src={d.photo}
                   alt={d.name}
@@ -131,74 +132,84 @@ export default function Home() {
                   <p className="mt-2 text-xs text-navy-400">{d.license[lang]}</p>
                 </div>
               </div>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
       {/* 3 · Cómo funciona para pacientes de EE. UU. */}
-      <section className="bg-navy-950 py-16 text-white">
+      <section className="bg-navy-950 py-14 text-white">
         <div className="mx-auto max-w-6xl px-4">
-          <div className="mx-auto mb-10 max-w-2xl text-center">
+          <div className="mx-auto mb-8 max-w-2xl text-center">
             <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t('us.title')}</h2>
             <p className="mt-3 text-navy-200">{t('us.subtitle')}</p>
           </div>
-          <div className="grid gap-5 md:grid-cols-3">
+          <div className="relative grid gap-5 md:grid-cols-3">
+            {/* Línea conectora entre pasos (escritorio) */}
+            <div className="pointer-events-none absolute left-[16%] right-[16%] top-[46px] hidden h-px bg-white/15 md:block" />
             {[
               { icon: <CalendarCheck className="h-6 w-6" />, title: t('us.s1.title'), text: t('us.s1.text') },
               { icon: <WhatsAppGlyph className="h-6 w-6" />, title: t('us.s2.title'), text: t('us.s2.text') },
               { icon: <MapPin className="h-6 w-6" />, title: t('us.s3.title'), text: t('us.s3.text') },
             ].map((s, i) => (
-              <div key={s.title} className="rounded-2xl bg-white/5 p-6 ring-1 ring-white/10">
-                <div className="flex items-center gap-3">
-                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-white/10 text-white">{s.icon}</span>
-                  <span className="text-xs font-bold uppercase tracking-widest text-navy-300">0{i + 1}</span>
+              <Reveal key={s.title} delay={i * 120}>
+                <div className="h-full rounded-2xl bg-white/5 p-6 ring-1 ring-white/10">
+                  <span className="relative z-10 grid h-11 w-11 place-items-center rounded-xl bg-navy-800 text-white ring-1 ring-white/20">
+                    {s.icon}
+                  </span>
+                  <span className="mt-4 inline-block rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-widest text-navy-200">
+                    {t('us.step')} 0{i + 1}
+                  </span>
+                  <h3 className="mt-2 font-bold">{s.title}</h3>
+                  <p className="mt-1.5 text-sm text-navy-200">{s.text}</p>
                 </div>
-                <h3 className="mt-4 font-bold">{s.title}</h3>
-                <p className="mt-1.5 text-sm text-navy-200">{s.text}</p>
-              </div>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
       {/* 4 · Reseñas de ejemplo (marcadas) */}
-      <section className="bg-surface-2 py-16">
+      <section className="bg-surface-2 py-14">
         <div className="mx-auto max-w-6xl px-4">
           <SectionTitle title={t('reviews.title')} />
           <p className="mb-8 text-center text-xs font-semibold uppercase tracking-wide text-amber-600">
             ★ {t('reviews.note')}
           </p>
           <div className="grid gap-5 md:grid-cols-3">
-            {REVIEWS.map((r) => (
-              <figure key={r.name} className="rounded-2xl border border-navy-100 bg-white p-5 shadow-sm">
-                <div className="flex gap-0.5 text-amber-400">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <span key={i} className={i < r.stars ? '' : 'text-navy-200'}>★</span>
-                  ))}
-                </div>
-                <blockquote className="mt-3 text-sm text-navy-700">“{r.text[lang]}”</blockquote>
-                <figcaption className="mt-4 flex items-center gap-3">
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-navy-100 text-sm font-bold text-navy-700">
-                    {r.name[0]}
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold text-navy-900">{r.name}</p>
-                    <p className="text-xs text-navy-500">{r.origin[lang]}</p>
+            {REVIEWS.map((r, i) => (
+              <Reveal key={r.name} delay={i * 100}>
+                <figure className="h-full rounded-2xl border border-navy-50 bg-white p-5 shadow-sm">
+                  <div className="flex gap-0.5 text-amber-400">
+                    {Array.from({ length: 5 }).map((_, j) => (
+                      <span key={j} className={j < r.stars ? '' : 'text-navy-200'}>★</span>
+                    ))}
                   </div>
-                </figcaption>
-              </figure>
+                  <blockquote className="mt-3 text-sm text-navy-700">“{r.text[lang]}”</blockquote>
+                  <figcaption className="mt-4 flex items-center gap-3">
+                    <span className="grid h-9 w-9 place-items-center rounded-full bg-navy-100 text-sm font-bold text-navy-700">
+                      {r.name[0]}
+                    </span>
+                    <div>
+                      <p className="text-sm font-semibold text-navy-900">{r.name}</p>
+                      <p className="text-xs text-navy-500">{r.origin[lang]}</p>
+                    </div>
+                  </figcaption>
+                </figure>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
       {/* 5 · Seguros y formas de pago */}
-      <section className="bg-white py-16">
+      <section className="bg-white py-14">
         <div className="mx-auto max-w-6xl px-4">
           <SectionTitle title={t('insurance.title')} sub={t('insurance.subtitle')} />
           <div className="grid gap-5 md:grid-cols-2">
-            <div className="rounded-2xl border border-navy-100 bg-surface-2 p-6">
+            <Reveal>
+            <div className="h-full rounded-2xl border border-navy-50 bg-surface-2 p-6">
               <div className="flex items-center gap-2.5">
                 <ShieldCheck className="h-5 w-5 text-navy-700" />
                 <h3 className="font-bold text-navy-900">{t('insurance.ins')}</h3>
@@ -212,7 +223,9 @@ export default function Home() {
                 ))}
               </ul>
             </div>
-            <div className="rounded-2xl border border-navy-100 bg-surface-2 p-6">
+            </Reveal>
+            <Reveal delay={120}>
+            <div className="h-full rounded-2xl border border-navy-50 bg-surface-2 p-6">
               <div className="flex items-center gap-2.5">
                 <Phone className="h-5 w-5 text-navy-700" />
                 <h3 className="font-bold text-navy-900">{t('insurance.pay')}</h3>
@@ -226,12 +239,13 @@ export default function Home() {
                 ))}
               </ul>
             </div>
+            </Reveal>
           </div>
         </div>
       </section>
 
       {/* 6 · Contacto con mapa y horarios */}
-      <section id="contacto" className="scroll-mt-20 bg-surface-2 py-16">
+      <section id="contacto" className="scroll-mt-20 bg-surface-2 py-14">
         <div className="mx-auto max-w-6xl px-4">
           <SectionTitle title={t('contact.title')} />
           <div className="grid gap-6 lg:grid-cols-5">

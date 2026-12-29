@@ -5,7 +5,8 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { SERVICES, REASONS } from '../data/clinic'
 import { addDays, toISODate, isClinicOpen } from '../utils/calendar'
 
-const KEY = 'onvexa_demo_state_v1'
+// v2: servicios individuales (resinas/extracción/endodoncia/urgencias) en lugar de "otros"
+const KEY = 'onvexa_demo_state_v2'
 const NAMES = ['María López', 'Carlos Méndez', 'Ana Torres', 'Daniel Ruiz', 'Sofía Herrera', 'Luis Cárdenas']
 
 function seed() {

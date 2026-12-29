@@ -1,4 +1,4 @@
-import { Sparkles, Plus, Stethoscope, Phone, MapPin, Clock, CalendarCheck, ShieldCheck, MessageCircle, ChevronRight, Lock, X } from 'lucide-react'
+import { Sparkles, Plus, Stethoscope, Phone, MapPin, Clock, CalendarCheck, ShieldCheck, MessageCircle, ChevronRight, Lock, X, Droplets, Activity, Siren } from 'lucide-react'
 import { ToothIcon } from './Logo'
 
 // Diente en versión line-art (trazo), para tarjetas de servicios
@@ -37,6 +37,19 @@ const MAP = {
   sparkle: (p) => <Sparkles {...p} strokeWidth={2} />,
   plus: (p) => <Plus {...p} strokeWidth={2.4} />,
   stethoscope: (p) => <Stethoscope {...p} strokeWidth={2.2} />,
+  // Resinas: gotas de material
+  drop: (p) => <Droplets {...p} strokeWidth={2} />,
+  // Extracción simple: diente con flecha hacia afuera
+  pull: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={p.className} aria-hidden="true">
+      <path d="M9.5 4.6c-1.7 0-2.3.7-3.4.7-1.3 0-2.7 1-2.7 3.2 0 1.6.6 2.8 1.1 4 .5 1.4.9 2.9 1 4.8.1 1.2.8 2 1.6 2 1.3 0 1.4-2 1.6-3.7.2-.9.4-1.3.8-1.3s.6.4.8 1.3c.2 1.7.3 3.7 1.6 3.7.8 0 1.5-.8 1.6-2 .1-1.9.5-3.4 1-4.8.5-1.2 1.1-2.4 1.1-4 0-2.2-1.4-3.2-2.7-3.2-1.1 0-1.7-.7-3.4-.7z" />
+      <path d="M15.5 8.5l4-4m0 0h-3.2m3.2 0v3.2" />
+    </svg>
+  ),
+  // Endodoncia: pulso (conducto/nervio)
+  nerve: (p) => <Activity {...p} strokeWidth={2} />,
+  // Urgencias
+  siren: (p) => <Siren {...p} strokeWidth={2} />,
 }
 
 export function ServiceIcon({ name, className = 'h-6 w-6' }) {

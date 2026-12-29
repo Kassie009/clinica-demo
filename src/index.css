@@ -19,6 +19,29 @@
 
 html {
   scroll-behavior: smooth;
+  /* Base tipográfica: 17px escala textos y espacios (rem) para mejor legibilidad móvil (RNF-CL-04) */
+  font-size: 17px;
+}
+
+/* Animaciones reveal: los bloques entran suavemente al hacer scroll */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 body {

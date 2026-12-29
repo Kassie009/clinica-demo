@@ -147,7 +147,7 @@ function SummaryCard({ label, value, note }) {
     <div className="rounded-2xl border border-navy-100 bg-white p-4 shadow-sm">
       <p className="text-xs font-medium text-navy-500">{label}</p>
       <p className="mt-1 text-2xl font-extrabold text-navy-900">{value}</p>
-      {note && <p className="mt-0.5 text-[10px] text-navy-400">{note}</p>}
+      {note && <p className="mt-0.5 text-[11px] text-navy-400">{note}</p>}
     </div>
   )
 }

@@ -40,6 +40,7 @@ export const es = {
   'us.s2.text': 'Recibes un mensaje con los datos de tu cita. Puedes escribirnos antes de cruzar.',
   'us.s3.title': 'Cruza y sonríe',
   'us.s3.text': 'Estamos en el centro de San Luis Río Colorado. Precios en pesos, claramente publicados.',
+  'us.step': 'Paso',
 
   // Reseñas
   'reviews.title': 'Lo que dicen nuestros pacientes',
