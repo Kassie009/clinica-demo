@@ -6,9 +6,17 @@ import { useMemo, useState } from 'react'
 import { useLang } from '../../i18n'
 import { useStore } from '../../store/AppStore'
 import { useAuth } from '../../store/AuthStore'
+import { SCHEDULE, REASONS } from '../../data/clinic'
+
+// Bloques de agenda abiertos por día (para % de ocupación)
+const SCHEDULE_OPEN = {
+  0: 0,
+  1: 18, 2: 18, 3: 18, 4: 18, 5: 18, // L-V: 2 bloques de 9 h a pasos de 30 min = 18 huecos
+  6: 10, // Sábado
+}
 import { freeSlots, addDays, toISODate, fromISODate } from '../../utils/calendar'
 import { fmtDate, fmtTime, reminderMessage, waLink } from '../../utils/whatsapp'
-import { ChevronLeft, ChevronRight, MessageCircle, CalendarClock, XCircle, CheckCircle2, Repeat2, BellRing } from 'lucide-react'
+import { ChevronLeft, ChevronRight, MessageCircle, CalendarClock, XCircle, CheckCircle2, Repeat2, BellRing, Plus } from 'lucide-react'
 
 const STATUS_STYLES = {
   pendiente: 'bg-amber-50 text-amber-700 ring-amber-200',
@@ -28,6 +36,7 @@ export default function Agenda() {
   const [view, setView] = useState('day')
   const [date, setDate] = useState(today)
   const [rescheduling, setRescheduling] = useState(null) // cita en modal
+  const [quickBook, setQuickBook] = useState(false) // nueva cita manual
 
   const apptsOf = (iso) =>
     store.appointments.filter((a) => a.date === iso).sort((a, b) => (a.time < b.time ? -1 : 1))
@@ -50,10 +59,35 @@ export default function Agenda() {
   const dayAppts = apptsOf(date)
   const active = dayAppts.filter((a) => a.status !== 'cancelada')
   const confirmedWeek = weekAppts.filter((a) => a.status === 'confirmada' || a.status === 'completada').length
-  const pct = weekAppts.filter((a) => a.status !== 'cancelada').length
-    ? Math.round((confirmedWeek / weekAppts.filter((a) => a.status !== 'cancelada').length) * 100)
-    : 0
+  const weekCountable = weekAppts.filter((a) => a.status !== 'cancelada')
+  const pct = weekCountable.length ? Math.round((confirmedWeek / weekCountable.length) * 100) : 0
   const incomeToday = active.reduce((sum, a) => sum + (a.price || 0), 0)
+
+  // KPIs derivados de la agenda (sin expediente clínico):
+  // recurrentes (≥2 visitas por teléfono), nuevos de la semana y ocupación del día
+  const kpis = useMemo(() => {
+    const byPhone = new Map()
+    for (const a of store.appointments) {
+      if (!byPhone.has(a.phone)) byPhone.set(a.phone, [])
+      byPhone.get(a.phone).push(a)
+    }
+    let recurring = 0
+    let newThisWeek = 0
+    const weekSet = new Set(weekAppts.filter((a) => a.status !== 'cancelada').map((a) => a.phone))
+    for (const [, list] of byPhone) {
+      if (list.length >= 2) recurring++
+      if (weekSet.has(list[0].phone)) newThisWeek++
+    }
+    const open = SCHEDULE_OPEN[fromISODate(date).getDay()] || 0
+    const used = active.length
+    return {
+      recurring,
+      newThisWeek,
+      occupancy: open ? Math.min(100, Math.round((used / open) * 100)) : 0,
+      openSlots: Math.max(0, open - used),
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [store.appointments, date, weekAppts])
 
   function shift(n) {
     setDate(addDays(date, n))
@@ -62,35 +96,51 @@ export default function Agenda() {
   return (
     <div className="mx-auto max-w-5xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold tracking-tight text-navy-900">{t('db.agenda')}</h1>
-        <div className="flex rounded-full border border-navy-200 bg-white p-0.5 text-sm font-semibold">
-          {['day', 'week', 'month'].map((v) => (
-            <button
-              key={v}
-              onClick={() => setView(v)}
-              className={`rounded-full px-4 py-1.5 transition ${
-                view === v ? 'bg-navy-900 text-white' : 'text-navy-600 hover:text-navy-900'
-              }`}
-            >
-              {t(`ag.view.${v}`)}
-            </button>
-          ))}
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-navy-950">{t('db.agenda')}</h1>
+        <div className="flex items-center gap-2.5">
+          <div className="flex rounded-full border border-navy-200 bg-white p-0.5 text-sm font-semibold">
+            {['day', 'week', 'month'].map((v) => (
+              <button
+                key={v}
+                onClick={() => setView(v)}
+                className={`rounded-full px-4 py-1.5 transition ${
+                  view === v ? 'bg-navy-900 text-white' : 'text-navy-600 hover:text-navy-900'
+                }`}
+              >
+                {t(`ag.view.${v}`)}
+              </button>
+            ))}
+          </div>
+          {/* Agendamiento manual: doctor y recepción (CU-01 desde el tablero) */}
+          <button
+            onClick={() => setQuickBook(true)}
+            className="inline-flex items-center gap-1.5 rounded-full bg-navy-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-navy-800"
+          >
+            <Plus className="h-4 w-4" /> {t('ag.new')}
+          </button>
         </div>
       </div>
 
-      {/* Resumen */}
-      <div className="mt-5 grid gap-3 sm:grid-cols-3">
-        <SummaryCard label={t('ag.weekCount')} value={weekAppts.filter((a) => a.status !== 'cancelada').length} />
-        {isDoctor ? (
-          <SummaryCard
-            label={t('ag.incomeToday')}
-            value={`$${incomeToday.toLocaleString(lang === 'en' ? 'en-US' : 'es-MX')}`}
-            note={t('ag.incomeNote')}
+      {/* Resumen: franja editorial de KPIs con hairlines (sin cajas) */}
+      <div className="mt-6 rounded-2xl bg-white px-5 py-4 shadow-[0_2px_10px_rgba(16,26,61,0.06)]">
+        <dl className="grid grid-cols-2 gap-y-4 sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-navy-100">
+          <Kpi label={t('ag.weekCount')} value={weekCountable.length} />
+          {isDoctor && (
+            <Kpi
+              label={t('ag.incomeToday')}
+              value={`$${incomeToday.toLocaleString(lang === 'en' ? 'en-US' : 'es-MX')}`}
+              note={t('ag.incomeNote')}
+            />
+          )}
+          <Kpi label={t('ag.confirmedPct')} value={`${pct}%`} />
+          <Kpi
+            label={t('ag.occupancy')}
+            value={`${kpis.occupancy}%`}
+            note={t('ag.openSlots').replace('{n}', kpis.openSlots)}
           />
-        ) : (
-          <SummaryCard label={t('ag.summary')} value={dayAppts.length} />
-        )}
-        <SummaryCard label={t('ag.confirmedPct')} value={`${pct}%`} />
+          <Kpi label={t('ag.recurring')} value={kpis.recurring} note={t('ag.recurringNote')} />
+          <Kpi label={t('ag.newThisWeek')} value={kpis.newThisWeek} />
+        </dl>
       </div>
 
       {view === 'day' && (
@@ -114,7 +164,7 @@ export default function Agenda() {
           </div>
 
           {/* Lista del día */}
-          <div className="mt-4 overflow-hidden rounded-2xl border border-navy-100 bg-white shadow-sm">
+          <div className="mt-4 overflow-hidden rounded-2xl bg-white shadow-[0_2px_10px_rgba(16,26,61,0.06)]">
             {dayAppts.length === 0 && (
               <p className="py-14 text-center text-sm text-navy-400">
                 {t('ag.closedDay')}
@@ -138,15 +188,19 @@ export default function Agenda() {
 
       {/* Modal de reprogramación */}
       {rescheduling && <RescheduleModal appt={rescheduling} onClose={() => setRescheduling(null)} />}
+
+      {/* Modal de nueva cita manual (recepción / doctor) */}
+      {quickBook && <QuickBookModal date={date} onClose={() => setQuickBook(false)} />}
     </div>
   )
 }
 
-function SummaryCard({ label, value, note }) {
+// KPI en estilo editorial: etiqueta en versalitas y cifra serif
+function Kpi({ label, value, note }) {
   return (
-    <div className="rounded-2xl border border-navy-100 bg-white p-4 shadow-sm">
-      <p className="text-xs font-medium text-navy-500">{label}</p>
-      <p className="mt-1 text-2xl font-extrabold text-navy-900">{value}</p>
+    <div className="px-0 lg:px-5 lg:first:pl-0">
+      <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-navy-400">{label}</dt>
+      <dd className="mt-1 font-display text-2xl font-semibold text-navy-950">{value}</dd>
       {note && <p className="mt-0.5 text-[11px] text-navy-400">{note}</p>}
     </div>
   )
@@ -238,7 +292,7 @@ function WeekView({ weekStart, apptsOf, onSelect, setView }) {
             <button
               key={iso}
               onClick={() => { onSelect(iso); setView('day') }}
-              className="rounded-2xl border border-navy-100 bg-white p-3 text-left shadow-sm transition hover:border-navy-300"
+              className="rounded-2xl bg-white p-3 text-left shadow-[0_1px_4px_rgba(16,26,61,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-12px_rgba(16,26,61,0.25)]"
             >
               <p className="text-xs font-bold text-navy-900">{t(`dow.short.${fromISODate(iso).getDay()}`)} {fromISODate(iso).getDate()}</p>
               <div className="mt-2 space-y-1.5">
@@ -299,6 +353,137 @@ function MonthView({ date, onSelect, apptsOf }) {
             </button>
           )
         })}
+      </div>
+    </div>
+  )
+}
+
+// Alta manual de cita desde el tablero: la recepción agenda por teléfono/caminando
+// con el mismo cálculo de huecos y el mismo consentimiento que el flujo público
+function QuickBookModal({ date: initialDate, onClose }) {
+  const { t, lang } = useLang()
+  const store = useStore()
+  const days = useMemo(() => {
+    const out = []
+    let iso = toISODate(new Date())
+    for (let i = 0; i < 60 && out.length < 21; i++) {
+      const d = fromISODate(iso)
+      if ((SCHEDULE[d.getDay()] || []).length) out.push(iso)
+      d.setDate(d.getDate() + 1)
+      iso = toISODate(d)
+    }
+    return out
+  }, [])
+
+  const [serviceId, setServiceId] = useState(store.services[0]?.id)
+  const [date, setDate] = useState(days.includes(initialDate) ? initialDate : days[0])
+  const [time, setTime] = useState(null)
+  const [form, setForm] = useState({ name: '', phone: '', reason: REASONS[lang][0], consent: true })
+
+  const service = store.services.find((s) => s.id === serviceId)
+  const slots = useMemo(
+    () => (date && service ? freeSlots(date, service.duration, store.appointments) : []),
+    [date, service, store.appointments],
+  )
+
+  function save() {
+    if (!form.name.trim() || form.phone.replace(/\D/g, '').length < 10 || !time) return
+    store.addAppointment({
+      serviceId,
+      date,
+      time,
+      name: form.name.trim(),
+      phone: form.phone.trim(),
+      reason: form.reason,
+      consent: form.consent,
+      duration: service.duration,
+      price: service.from,
+    })
+    onClose()
+  }
+
+  const valid = form.name.trim() && form.phone.replace(/\D/g, '').length >= 10 && time && form.consent
+
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-navy-950/50 p-4" onClick={onClose}>
+      <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <h2 className="font-display text-xl font-semibold text-navy-950">{t('ag.new')}</h2>
+
+        <label className="mt-4 block text-xs font-semibold text-navy-700">{t('bk.service')}</label>
+        <select className="input mt-1" value={serviceId} onChange={(e) => { setServiceId(e.target.value); setTime(null) }}>
+          {store.services.filter((s) => s.active !== false).map((s) => (
+            <option key={s.id} value={s.id}>{s[lang]} · {s.duration} min</option>
+          ))}
+        </select>
+
+        <label className="mt-3 block text-xs font-semibold text-navy-700">{t('ac.newDate')}</label>
+        <select className="input mt-1" value={date} onChange={(e) => { setDate(e.target.value); setTime(null) }}>
+          {days.map((iso) => (
+            <option key={iso} value={iso}>{fmtDate(iso, lang)}</option>
+          ))}
+        </select>
+
+        <label className="mt-3 block text-xs font-semibold text-navy-700">{t('ac.newTime')}</label>
+        {slots.length === 0 ? (
+          <p className="mt-1 text-xs text-navy-400">{t('ac.noSlots')}</p>
+        ) : (
+          <div className="thin-scroll mt-1.5 grid max-h-32 grid-cols-5 gap-1.5 overflow-y-auto pr-1">
+            {slots.map((s) => (
+              <button
+                key={s}
+                onClick={() => setTime(s)}
+                className={`rounded-lg border px-1 py-1.5 text-[11px] font-semibold transition ${
+                  time === s ? 'border-navy-800 bg-navy-900 text-white' : 'border-navy-100 text-navy-800 hover:bg-navy-50'
+                }`}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div>
+            <label className="block text-xs font-semibold text-navy-700">{t('bk.name')}</label>
+            <input className="input mt-1" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-navy-700">{t('bk.phone')}</label>
+            <input className="input mt-1" inputMode="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+          </div>
+        </div>
+
+        <label className="mt-3 block text-xs font-semibold text-navy-700">{t('bk.reason')}</label>
+        <select className="input mt-1" value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })}>
+          {REASONS[lang].map((r) => (
+            <option key={r} value={r}>{r}</option>
+          ))}
+        </select>
+
+        <label className="mt-3 flex items-center gap-2.5 rounded-xl bg-navy-50 p-3 text-xs text-navy-700">
+          <input
+            type="checkbox"
+            className="h-4 w-4 accent-navy-800"
+            checked={form.consent}
+            onChange={(e) => setForm({ ...form, consent: e.target.checked })}
+          />
+          {t('bk.consent.pre')}
+          {t('bk.consent.link')}
+          {t('bk.consent.post')}
+        </label>
+
+        <div className="mt-5 flex gap-2">
+          <button onClick={onClose} className="flex-1 rounded-full border border-navy-200 px-4 py-2.5 text-sm font-semibold text-navy-800 hover:bg-navy-50">
+            {t('bk.back')}
+          </button>
+          <button
+            disabled={!valid}
+            onClick={save}
+            className="flex-1 rounded-full bg-navy-950 px-4 py-2.5 text-sm font-semibold text-white enabled:hover:bg-navy-800 disabled:opacity-40"
+          >
+            {t('ac.save')}
+          </button>
+        </div>
       </div>
     </div>
   )

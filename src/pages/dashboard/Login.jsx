@@ -18,10 +18,18 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState(false)
 
+  // Tras iniciar sesión: a la agenda. "Recepción" nunca aterriza en reportes
+  // ni configuración (CU-05); si la sesión expiró en otra vista, se ignora.
+
   function submit(e) {
     e.preventDefault()
     if (login(email, password)) {
-      navigate(location.state?.from?.pathname || '/tablero', { replace: true })
+      // La agenda es el inicio natural del turno. Para recepción se ignora la
+      // ruta guardada (p. ej. si la sesión expiró en reportes/configuración).
+      const savedFrom = location.state?.from?.pathname
+      const isRecepcion = email.trim().toLowerCase() === DEMO_ACCOUNTS.recepcion.email
+      const target = !isRecepcion && savedFrom?.startsWith('/tablero') ? savedFrom : '/tablero'
+      navigate(target, { replace: true })
     } else {
       setError(true)
     }
@@ -42,7 +50,7 @@ export default function Login() {
         </div>
 
         <form onSubmit={submit} className="rounded-3xl bg-white p-7 shadow-2xl">
-          <h1 className="text-xl font-extrabold text-navy-900">{t('login.title')}</h1>
+          <h1 className="font-display text-2xl font-semibold text-navy-950">{t('login.title')}</h1>
           <p className="mt-1 text-xs text-navy-500">{t('login.sub')}</p>
 
           <div className="mt-5 space-y-3.5">

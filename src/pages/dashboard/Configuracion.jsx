@@ -8,7 +8,7 @@ export default function Configuracion() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <h1 className="text-2xl font-extrabold tracking-tight text-navy-900">{t('cf.title')}</h1>
+      <h1 className="font-display text-3xl font-semibold tracking-tight text-navy-950">{t('cf.title')}</h1>
       <p className="mt-1 text-sm text-navy-500">{t('cf.sub')}</p>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-2">

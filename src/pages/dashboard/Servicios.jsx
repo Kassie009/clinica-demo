@@ -37,7 +37,7 @@ export default function Servicios() {
     <div className="mx-auto max-w-5xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-navy-900">{t('sv.title')}</h1>
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-navy-950">{t('sv.title')}</h1>
           <p className="mt-1 text-sm text-navy-500">{t('sv.sub')}</p>
         </div>
         <button

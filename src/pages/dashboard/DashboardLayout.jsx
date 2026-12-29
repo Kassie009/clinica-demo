@@ -1,20 +1,39 @@
-// Layout del tablero: sidebar azul marino (identidad), topbar con campana y
-// avatar, versión móvil con menú deslizante. Usable desde el teléfono (RNF-CL-04).
+// Layout del tablero: sidebar azul marino (identidad), topbar con campana
+// funcional (citas de hoy sin confirmar) y avatar, versión móvil con menú
+// deslizante. Usable desde el teléfono (RNF-CL-04).
+// Recepción no accede a reportes ni configuración aunque escriba la URL (CU-05).
 
-import { useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useMemo, useState } from 'react'
+import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useLang } from '../../i18n'
 import { useAuth } from '../../store/AuthStore'
+import { useStore } from '../../store/AppStore'
 import { Logo, ToothIcon } from '../../components/Logo'
+import { toISODate } from '../../utils/calendar'
 import { CalendarCheck, Users, Sparkles, BarChart3, Settings, LogOut, Bell, Menu, X } from 'lucide-react'
 
 export default function DashboardLayout() {
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const { user, logout } = useAuth()
+  const store = useStore()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
+  const [bellOpen, setBellOpen] = useState(false)
 
+  // Notificaciones: citas de hoy sin confirmar (pendiente) o sin recordatorio
+  const notifications = useMemo(() => {
+    const today = toISODate(new Date())
+    return store.appointments
+      .filter((a) => a.date === today && (a.status === 'pendiente' || !a.recordado) && a.status !== 'cancelada')
+      .sort((a, b) => (a.time < b.time ? -1 : 1))
+  }, [store.appointments])
+
+  // Guarda por rol: reportes/configuración solo para doctor/dueño
+  const location = useLocation()
   const isDoctor = user?.role === 'doctor'
+  const path = location.pathname
+  const forbidden = !isDoctor && (path.startsWith('/tablero/reportes') || path.startsWith('/tablero/configuracion'))
+  if (forbidden) return <Navigate to="/tablero" replace />
 
   const NAV = [
     { to: '/tablero', key: 'db.agenda', icon: CalendarCheck, end: true },
@@ -89,11 +108,61 @@ export default function DashboardLayout() {
             </span>
           </div>
           <div className="ml-auto flex items-center gap-3">
-            <button className="grid h-9 w-9 place-items-center rounded-full text-navy-700 hover:bg-navy-50" aria-label="Notificaciones">
-              <Bell className="h-5 w-5" />
-            </button>
+            {/* Campana funcional: citas de hoy por confirmar / sin recordatorio */}
+            <div className="relative">
+              <button
+                onClick={() => setBellOpen((v) => !v)}
+                className="relative grid h-9 w-9 place-items-center rounded-full text-navy-700 transition hover:bg-navy-50"
+                aria-label="Notificaciones"
+              >
+                <Bell className="h-5 w-5" />
+                {notifications.length > 0 && (
+                  <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-gold-500 px-0.5 text-[9px] font-bold text-white">
+                    {notifications.length}
+                  </span>
+                )}
+              </button>
+              {bellOpen && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setBellOpen(false)} />
+                  <div className="absolute right-0 top-11 z-50 w-72 rounded-2xl bg-white p-3 shadow-[0_18px_40px_-16px_rgba(16,26,61,0.4)] ring-1 ring-navy-100/70">
+                    <p className="px-2 pb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-navy-400">
+                      {t('bell.title')}
+                    </p>
+                    {notifications.length === 0 ? (
+                      <p className="px-2 pb-2 text-sm text-navy-500">{t('bell.empty')}</p>
+                    ) : (
+                      <ul className="max-h-72 space-y-1 overflow-y-auto">
+                        {notifications.map((a) => {
+                          const svc = store.services.find((s) => s.id === a.serviceId)
+                          return (
+                            <li key={a.id}>
+                              <button
+                                onClick={() => { setBellOpen(false); navigate('/tablero') }}
+                                className="flex w-full items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition hover:bg-surface-2"
+                              >
+                                <span
+                                  className="mt-1.5 h-2 w-2 shrink-0 rounded-full"
+                                  style={{ backgroundColor: svc?.color || '#94a3b8' }}
+                                />
+                                <span className="min-w-0">
+                                  <span className="block truncate text-sm font-semibold text-navy-900">{a.name}</span>
+                                  <span className="block text-xs text-navy-500">
+                                    {a.time} · {svc?.[lang]} · {t(`st.${a.status}`)}
+                                  </span>
+                                </span>
+                              </button>
+                            </li>
+                          )
+                        })}
+                      </ul>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
             <span
-              className="grid h-9 w-9 place-items-center rounded-full bg-navy-900 text-sm font-bold text-white"
+              className="grid h-9 w-9 place-items-center rounded-full bg-navy-950 text-sm font-bold text-gold-300"
               title={user?.name}
             >
               {user?.name?.[0] || 'F'}

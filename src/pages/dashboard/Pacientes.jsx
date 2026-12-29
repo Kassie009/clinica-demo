@@ -15,7 +15,7 @@ export default function Pacientes() {
   if (!store.patients.length) {
     return (
       <div className="mx-auto max-w-5xl">
-        <h1 className="text-2xl font-extrabold tracking-tight text-navy-900">{t('pa.title')}</h1>
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-navy-950">{t('pa.title')}</h1>
         <p className="mt-10 text-center text-sm text-navy-400">{t('pa.empty')}</p>
       </div>
     )
@@ -23,10 +23,10 @@ export default function Pacientes() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <h1 className="text-2xl font-extrabold tracking-tight text-navy-900">{t('pa.title')}</h1>
+      <h1 className="font-display text-3xl font-semibold tracking-tight text-navy-950">{t('pa.title')}</h1>
       <p className="mt-1 text-sm text-navy-500">{t('pa.sub')}</p>
 
-      <div className="mt-5 overflow-hidden rounded-2xl border border-navy-100 bg-white shadow-sm">
+      <div className="mt-5 overflow-hidden rounded-2xl bg-white shadow-[0_2px_10px_rgba(16,26,61,0.06)]">
         <div className="hidden grid-cols-12 gap-3 border-b border-navy-100 bg-surface-2 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-navy-500 md:grid">
           <span className="col-span-4">{t('pa.name')}</span>
           <span className="col-span-3">{t('pa.phone')}</span>
@@ -51,6 +51,11 @@ export default function Pacientes() {
                 <span className="rounded-full bg-green-50 px-2 py-0.5 text-[11px] font-semibold text-green-700 ring-1 ring-green-200">
                   {t('pa.yes')}
                 </span>
+                {p.visits.length >= 2 && (
+                  <span className="ml-1.5 rounded-full bg-gold-100 px-2 py-0.5 text-[11px] font-semibold text-gold-600">
+                    {t('pa.recurring')}
+                  </span>
+                )}
               </span>
               <span className="hidden font-semibold text-navy-900 md:col-span-2 md:block">{p.visits.length}</span>
               <span className="hidden text-right text-xs text-navy-500 md:col-span-1 md:block">
