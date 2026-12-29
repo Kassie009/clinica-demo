@@ -46,13 +46,24 @@ export default function Reportes() {
     return acc
   }, [rows])
 
+  const byDoctor = useMemo(() => {
+    const acc = {}
+    for (const a of rows) {
+      if (a.status === 'cancelada') continue
+      const key = a.doctorId || 'sin'
+      acc[key] = (acc[key] || 0) + 1
+    }
+    return acc
+  }, [rows])
+
   const income = rows.filter((a) => a.status !== 'cancelada').reduce((s, a) => s + (a.price || 0), 0)
 
   // Exportar CSV: solo datos de agenda, nunca notas clínicas (CU-07)
   function exportCSV() {
     const svc = (id) => store.services.find((s) => s.id === id)?.es || id
-    const header = ['Fecha', 'Hora', 'Paciente', 'Telefono', 'Servicio', 'Estado', 'Motivo']
-    const lines = rows.map((a) => [a.date, a.time, a.name, a.phone, svc(a.serviceId), a.status, a.reason])
+    const doc = (id) => (id === 'dra-rivas' ? 'Dra. Rivas' : id === 'dr-molina' ? 'Dr. Molina' : 'Sin asignar')
+    const header = ['Fecha', 'Hora', 'Paciente', 'Telefono', 'Servicio', 'Doctor', 'Estado', 'Motivo']
+    const lines = rows.map((a) => [a.date, a.time, a.name, a.phone, svc(a.serviceId), doc(a.doctorId), a.status, a.reason])
     const csv = [header, ...lines].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n')
     const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' })
     const url = URL.createObjectURL(blob)
@@ -121,11 +132,18 @@ export default function Reportes() {
             <MiniKpi label={t('rp.total')} value={rows.length} />
             <MiniKpi label={t('rp.confirmed')} value={byStatus.confirmada || 0} />
             <MiniKpi label={t('rp.cancelled')} value={byStatus.cancelada || 0} />
-            {isDoctor ? (
+            <MiniKpi label={t('rp.noshow')} value={byStatus.no_asistio || 0} />
+            {isDoctor && (
               <MiniKpi label={t('rp.income')} value={`$${income.toLocaleString(lang === 'en' ? 'en-US' : 'es-MX')}`} />
-            ) : (
-              <MiniKpi label={t('ag.recurring')} value={new Set(rows.map((a) => a.phone)).size} />
             )}
+          </div>
+
+          {/* Citas por doctor */}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-1 rounded-2xl bg-white px-4 py-3 text-sm shadow-[0_2px_10px_rgba(16,26,61,0.06)]">
+            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-navy-400">{t('ag.byDoctor')}</span>
+            <span className="text-navy-700">Dra. Rivas: <strong className="font-semibold text-navy-950">{byDoctor['dra-rivas'] || 0}</strong></span>
+            <span className="text-navy-700">Dr. Molina: <strong className="font-semibold text-navy-950">{byDoctor['dr-molina'] || 0}</strong></span>
+            <span className="text-navy-500">Sin asignar: {byDoctor['sin'] || 0}</span>
           </div>
 
           {/* Tabla */}
