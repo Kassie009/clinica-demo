@@ -4,12 +4,17 @@
 import { useState } from 'react'
 import { useLang } from '../../i18n'
 import { useStore } from '../../store/AppStore'
+import { useAuth } from '../../store/AuthStore'
 import { ServiceIcon } from '../../components/icons'
-import { CheckCircle2 } from 'lucide-react'
+import { CheckCircle2, Lock } from 'lucide-react'
 
 export default function Servicios() {
   const { t, lang } = useLang()
   const store = useStore()
+  const { user } = useAuth()
+  // Doctor con cuenta propia solo consulta; editar es de dueño/recepción (CU-06)
+  // Solo el dueno llega a esta pantalla (guarda del layout); los inputs quedan habilitados
+  const canEdit = true
   const [draft, setDraft] = useState(() =>
     Object.fromEntries(store.services.map((s) => [s.id, { duration: String(s.duration), from: String(s.from) }])),
   )
@@ -40,13 +45,20 @@ export default function Servicios() {
           <h1 className="font-display text-3xl font-semibold tracking-tight text-navy-950">{t('sv.title')}</h1>
           <p className="mt-1 text-sm text-navy-500">{t('sv.sub')}</p>
         </div>
-        <button
-          onClick={save}
-          className="inline-flex items-center gap-2 rounded-full bg-navy-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-navy-700"
-        >
-          <CheckCircle2 className="h-4 w-4" /> {t('sv.save')}
-        </button>
+        {canEdit ? (
+          <button
+            onClick={save}
+            className="inline-flex items-center gap-2 rounded-full bg-navy-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-navy-700"
+          >
+            <CheckCircle2 className="h-4 w-4" /> {t('sv.save')}
+          </button>
+        ) : (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-navy-50 px-4 py-2 text-xs font-semibold text-navy-600">
+            <Lock className="h-3.5 w-3.5" /> {t('sv.readonly')}
+          </span>
+        )}
       </div>
+      {/* Solo el dueno llega a esta pantalla (guarda del layout) */}
 
       {saved && (
         <p className="mt-4 rounded-xl bg-green-50 px-4 py-2.5 text-sm font-semibold text-green-700 ring-1 ring-green-200">
@@ -75,7 +87,8 @@ export default function Servicios() {
                     type="number"
                     min="5"
                     step="5"
-                    className="input mt-1"
+                    disabled={!canEdit}
+                    className="input mt-1 disabled:cursor-not-allowed disabled:bg-navy-50 disabled:text-navy-400"
                     value={draft[s.id].duration}
                     onChange={(e) => setDraft({ ...draft, [s.id]: { ...draft[s.id], duration: e.target.value } })}
                   />
@@ -87,7 +100,8 @@ export default function Servicios() {
                     type="number"
                     min="0"
                     step="50"
-                    className="input mt-1"
+                    disabled={!canEdit}
+                    className="input mt-1 disabled:cursor-not-allowed disabled:bg-navy-50 disabled:text-navy-400"
                     value={draft[s.id].from}
                     onChange={(e) => setDraft({ ...draft, [s.id]: { ...draft[s.id], from: e.target.value } })}
                   />

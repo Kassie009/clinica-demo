@@ -1,7 +1,8 @@
 // Layout del tablero: sidebar azul marino (identidad), topbar con campana
 // funcional (citas de hoy sin confirmar) y avatar, versión móvil con menú
 // deslizante. Usable desde el teléfono (RNF-CL-04).
-// Recepción no accede a reportes ni configuración aunque escriba la URL (CU-05).
+// Servicios, Reportes y Configuración son del dueño; ni recepción ni doctores
+// con agenda propia acceden aunque escriban la URL (CU-05, CU-06).
 
 import { useMemo, useState } from 'react'
 import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -20,28 +21,37 @@ export default function DashboardLayout() {
   const [open, setOpen] = useState(false)
   const [bellOpen, setBellOpen] = useState(false)
 
-  // Notificaciones: citas de hoy sin confirmar (pendiente) o sin recordatorio
+  // Notificaciones: citas de hoy sin confirmar (pendiente) o sin recordatorio.
+  // La cuenta de un doctor solo ve las suyas (RF-CL-11).
   const notifications = useMemo(() => {
     const today = toISODate(new Date())
     return store.appointments
-      .filter((a) => a.date === today && (a.status === 'pendiente' || !a.recordado) && a.status !== 'cancelada')
+      .filter(
+        (a) =>
+          a.date === today &&
+          (a.status === 'pendiente' || !a.recordado) &&
+          a.status !== 'cancelada' &&
+          (!user?.doctorId || (a.doctorId || 'sin') === user.doctorId),
+      )
       .sort((a, b) => (a.time < b.time ? -1 : 1))
-  }, [store.appointments])
+  }, [store.appointments, user?.doctorId])
 
-  // Guarda por rol: reportes/configuración solo para doctor/dueño
+  // Guardas por rol (CU-05, CU-06, RF-CL-15):
+  // Reportes, Configuración y Servicios: SOLO el dueño
   const location = useLocation()
-  const isDoctor = user?.role === 'doctor'
+  const isOwner = user?.role === 'doctor' && !user?.doctorId
   const path = location.pathname
-  const forbidden = !isDoctor && (path.startsWith('/tablero/reportes') || path.startsWith('/tablero/configuracion'))
-  if (forbidden) return <Navigate to="/tablero" replace />
+  const ownerOnly = path.startsWith('/tablero/reportes') || path.startsWith('/tablero/configuracion') || path.startsWith('/tablero/servicios')
+  if (!isOwner && ownerOnly) return <Navigate to="/tablero" replace />
 
   const NAV = [
     { to: '/tablero', key: 'db.agenda', icon: CalendarCheck, end: true },
     { to: '/tablero/pacientes', key: 'db.patients', icon: Users },
-    { to: '/tablero/servicios', key: 'db.services', icon: Sparkles },
-    // Reportes y configuración son Premier/doctor; recepción no ve reportes (CU-05)
-    ...(isDoctor ? [{ to: '/tablero/reportes', key: 'db.reports', icon: BarChart3 }] : []),
-    ...(isDoctor ? [{ to: '/tablero/configuracion', key: 'db.settings', icon: Settings }] : []),
+    // Servicios, Reportes y Configuracion: solo el dueno (CU-05/CU-06)
+    ...(isOwner ? [{ to: '/tablero/servicios', key: 'db.services', icon: Sparkles }] : []),
+    // Reportes y Configuracion: solo el dueno
+    ...(isOwner ? [{ to: '/tablero/reportes', key: 'db.reports', icon: BarChart3 }] : []),
+    ...(isOwner ? [{ to: '/tablero/configuracion', key: 'db.settings', icon: Settings }] : []),
   ]
 
   function exit() {

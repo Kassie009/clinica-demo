@@ -16,7 +16,7 @@ const SCHEDULE_OPEN = {
 }
 import { freeSlots, addDays, toISODate, fromISODate } from '../../utils/calendar'
 import { fmtDate, fmtTime, reminderMessage, waLink } from '../../utils/whatsapp'
-import { ChevronLeft, ChevronRight, MessageCircle, CalendarClock, XCircle, CheckCircle2, Repeat2, BellRing, Plus } from 'lucide-react'
+import { ChevronLeft, ChevronRight, MessageCircle, CalendarClock, XCircle, CheckCircle2, Repeat2, BellRing, Plus, UserX } from 'lucide-react'
 
 const STATUS_STYLES = {
   pendiente: 'bg-amber-50 text-amber-700 ring-amber-200',
@@ -24,6 +24,7 @@ const STATUS_STYLES = {
   reprogramada: 'bg-purple-50 text-purple-700 ring-purple-200',
   cancelada: 'bg-red-50 text-red-600 ring-red-200',
   completada: 'bg-navy-50 text-navy-700 ring-navy-200',
+  no_asistio: 'bg-slate-100 text-slate-600 ring-slate-200',
 }
 
 export default function Agenda() {
@@ -31,15 +32,20 @@ export default function Agenda() {
   const store = useStore()
   const { user } = useAuth()
   const isDoctor = user?.role === 'doctor'
+  // Cuenta Premier con doctor asignado: su agenda se corta a sus citas (RF-CL-11)
+  const ownDoctorId = user?.doctorId || null
 
   const today = toISODate(new Date())
   const [view, setView] = useState('day')
   const [date, setDate] = useState(today)
   const [rescheduling, setRescheduling] = useState(null) // cita en modal
   const [quickBook, setQuickBook] = useState(false) // nueva cita manual
+  const [doctorFilter, setDoctorFilter] = useState(ownDoctorId || 'todos') // filtro por doctor
 
   const apptsOf = (iso) =>
-    store.appointments.filter((a) => a.date === iso).sort((a, b) => (a.time < b.time ? -1 : 1))
+    store.appointments
+      .filter((a) => a.date === iso && (!ownDoctorId || (a.doctorId || 'sin') === ownDoctorId))
+      .sort((a, b) => (a.time < b.time ? -1 : 1))
 
   // Resumen (RF-CL-14): semana, ingresos del día y % de confirmadas
   const weekStart = useMemo(() => {
@@ -52,11 +58,12 @@ export default function Agenda() {
   const weekAppts = useMemo(() => {
     const out = []
     for (let i = 0; i < 7; i++) out.push(...apptsOf(addDays(weekStart, i)))
-    return out
+    // Cuenta de doctor: la semana se corta a sus citas (RF-CL-11)
+    return ownDoctorId ? out.filter((a) => (a.doctorId || 'sin') === ownDoctorId) : out
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [weekStart, store.appointments])
+  }, [weekStart, store.appointments, ownDoctorId])
 
-  const dayAppts = apptsOf(date)
+  const dayAppts = apptsOf(date).filter((a) => doctorFilter === 'todos' || (a.doctorId || 'sin') === doctorFilter)
   const active = dayAppts.filter((a) => a.status !== 'cancelada')
   const confirmedWeek = weekAppts.filter((a) => a.status === 'confirmada' || a.status === 'completada').length
   const weekCountable = weekAppts.filter((a) => a.status !== 'cancelada')
@@ -64,7 +71,8 @@ export default function Agenda() {
   const incomeToday = active.reduce((sum, a) => sum + (a.price || 0), 0)
 
   // KPIs derivados de la agenda (sin expediente clínico):
-  // recurrentes (≥2 visitas por teléfono), nuevos de la semana y ocupación del día
+  // recurrentes (≥2 visitas por teléfono), nuevos de la semana, no asistidas
+  // y ocupación del día. Citas por doctor: desglose semanal.
   const kpis = useMemo(() => {
     const byPhone = new Map()
     for (const a of store.appointments) {
@@ -80,11 +88,21 @@ export default function Agenda() {
     }
     const open = SCHEDULE_OPEN[fromISODate(date).getDay()] || 0
     const used = active.length
+    const noshow = weekAppts.filter((a) => a.status === 'no_asistio').length
+    const weekActive = weekAppts.filter((a) => a.status !== 'cancelada')
+    const byDoctor = {}
+    for (const a of weekActive) {
+      const key = a.doctorId || 'sin'
+      byDoctor[key] = (byDoctor[key] || 0) + 1
+    }
     return {
       recurring,
       newThisWeek,
       occupancy: open ? Math.min(100, Math.round((used / open) * 100)) : 0,
       openSlots: Math.max(0, open - used),
+      noshow,
+      noshowPct: weekActive.length ? Math.round((noshow / weekActive.length) * 100) : 0,
+      byDoctor,
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store.appointments, date, weekAppts])
@@ -123,7 +141,7 @@ export default function Agenda() {
 
       {/* Resumen: franja editorial de KPIs con hairlines (sin cajas) */}
       <div className="mt-6 rounded-2xl bg-white px-5 py-4 shadow-[0_2px_10px_rgba(16,26,61,0.06)]">
-        <dl className="grid grid-cols-2 gap-y-4 sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-navy-100">
+        <dl className="grid grid-cols-2 gap-y-4 sm:grid-cols-3 lg:grid-cols-4 lg:divide-x lg:divide-navy-100">
           <Kpi label={t('ag.weekCount')} value={weekCountable.length} />
           {isDoctor && (
             <Kpi
@@ -140,8 +158,40 @@ export default function Agenda() {
           />
           <Kpi label={t('ag.recurring')} value={kpis.recurring} note={t('ag.recurringNote')} />
           <Kpi label={t('ag.newThisWeek')} value={kpis.newThisWeek} />
+          <Kpi
+            label={t('ag.noshow')}
+            value={kpis.noshow}
+            note={t('ag.noshowPct').replace('{n}', kpis.noshowPct)}
+          />
         </dl>
       </div>
+
+      {/* Citas por doctor: filtro + desglose semanal.
+          La cuenta de un doctor solo ve sus propias citas (RF-CL-11 en la agenda). */}
+      {ownDoctorId ? (
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-navy-400">{t('ag.byDoctor')}:</span>
+          <FilterChip active>{doctorShortName(ownDoctorId)}</FilterChip>
+          <span className="ml-auto text-xs text-navy-500">
+            {t('ag.ownAgenda').replace('{n}', weekCountable.length)}
+          </span>
+        </div>
+      ) : (
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-navy-400">{t('ag.byDoctor')}:</span>
+          <FilterChip active={doctorFilter === 'todos'} onClick={() => setDoctorFilter('todos')}>
+            {t('ag.doctorAll')}
+          </FilterChip>
+          {['dra-rivas', 'dr-molina'].map((id) => (
+            <FilterChip key={id} active={doctorFilter === id} onClick={() => setDoctorFilter(id)}>
+              {doctorShortName(id)}
+            </FilterChip>
+          ))}
+          <span className="ml-auto text-xs text-navy-500">
+            {['dra-rivas', 'dr-molina'].map((id) => `${doctorShortName(id)}: ${kpis.byDoctor[id] || 0}`).join(' · ')}
+          </span>
+        </div>
+      )}
 
       {view === 'day' && (
         <>
@@ -190,8 +240,28 @@ export default function Agenda() {
       {rescheduling && <RescheduleModal appt={rescheduling} onClose={() => setRescheduling(null)} />}
 
       {/* Modal de nueva cita manual (recepción / doctor) */}
-      {quickBook && <QuickBookModal date={date} onClose={() => setQuickBook(false)} />}
+      {quickBook && <QuickBookModal date={date} forcedDoctor={ownDoctorId} onClose={() => setQuickBook(false)} />}
     </div>
+  )
+}
+
+// Nombre corto del doctor para chips y desglose
+function doctorShortName(id) {
+  if (id === 'dra-rivas') return 'Dra. Rivas'
+  if (id === 'dr-molina') return 'Dr. Molina'
+  return 'Sin asignar'
+}
+
+function FilterChip({ active, onClick, children }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+        active ? 'bg-navy-950 text-white' : 'bg-white text-navy-700 ring-1 ring-navy-200 hover:ring-navy-400'
+      }`}
+    >
+      {children}
+    </button>
   )
 }
 
@@ -229,6 +299,11 @@ function AppointmentRow({ appt, bordered, onReschedule }) {
           {appt.status === 'pendiente' && (
             <ActionBtn title={t('ac.confirm')} onClick={() => store.setStatus(appt.id, 'confirmada')}>
               <CheckCircle2 className="h-4 w-4" />
+            </ActionBtn>
+          )}
+          {appt.status === 'confirmada' && (
+            <ActionBtn title={t('ac.noshow')} onClick={() => window.confirm(t('ac.noshowConfirm')) && store.setStatus(appt.id, 'no_asistio')}>
+              <UserX className="h-4 w-4" />
             </ActionBtn>
           )}
           <ActionBtn title={t('ac.reschedule')} onClick={onReschedule}>
@@ -360,7 +435,7 @@ function MonthView({ date, onSelect, apptsOf }) {
 
 // Alta manual de cita desde el tablero: la recepción agenda por teléfono/caminando
 // con el mismo cálculo de huecos y el mismo consentimiento que el flujo público
-function QuickBookModal({ date: initialDate, onClose }) {
+function QuickBookModal({ date: initialDate, forcedDoctor, onClose }) {
   const { t, lang } = useLang()
   const store = useStore()
   const days = useMemo(() => {
@@ -376,6 +451,7 @@ function QuickBookModal({ date: initialDate, onClose }) {
   }, [])
 
   const [serviceId, setServiceId] = useState(store.services[0]?.id)
+  const [doctorId, setDoctorId] = useState(forcedDoctor || 'todos')
   const [date, setDate] = useState(days.includes(initialDate) ? initialDate : days[0])
   const [time, setTime] = useState(null)
   const [form, setForm] = useState({ name: '', phone: '', reason: REASONS[lang][0], consent: true })
@@ -398,9 +474,12 @@ function QuickBookModal({ date: initialDate, onClose }) {
       consent: form.consent,
       duration: service.duration,
       price: service.from,
+      doctorId: doctorId === 'todos' ? null : doctorId,
     })
     onClose()
   }
+
+  const doctorChoices = forcedDoctor ? [forcedDoctor] : ['todos', 'dra-rivas', 'dr-molina']
 
   const valid = form.name.trim() && form.phone.replace(/\D/g, '').length >= 10 && time && form.consent
 
@@ -413,6 +492,13 @@ function QuickBookModal({ date: initialDate, onClose }) {
         <select className="input mt-1" value={serviceId} onChange={(e) => { setServiceId(e.target.value); setTime(null) }}>
           {store.services.filter((s) => s.active !== false).map((s) => (
             <option key={s.id} value={s.id}>{s[lang]} · {s.duration} min</option>
+          ))}
+        </select>
+
+        <label className="mt-3 block text-xs font-semibold text-navy-700">{t('bk.doctor')}</label>
+        <select className="input mt-1" value={doctorId} onChange={(e) => setDoctorId(e.target.value)}>
+          {doctorChoices.map((id) => (
+            <option key={id} value={id}>{id === 'todos' ? t('bk.doctorAny') : doctorShortName(id)}</option>
           ))}
         </select>
 

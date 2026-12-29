@@ -93,6 +93,9 @@ export default function Login() {
           <button onClick={() => fill(DEMO_ACCOUNTS.doctor)} className="mt-2 block w-full rounded-lg px-2 py-1.5 text-left hover:bg-white/10">
             <strong>doctor@demo.mx</strong> / demo123 — {t('login.demoDoctor')}
           </button>
+          <button onClick={() => fill(DEMO_ACCOUNTS.doctor2)} className="block w-full rounded-lg px-2 py-1.5 text-left hover:bg-white/10">
+            <strong>molina@demo.mx</strong> / demo123 — {t('login.demoDoctor2')}
+          </button>
           <button onClick={() => fill(DEMO_ACCOUNTS.recepcion)} className="block w-full rounded-lg px-2 py-1.5 text-left hover:bg-white/10">
             <strong>recepcion@demo.mx</strong> / demo123 — {t('login.demoReception')}
           </button>
