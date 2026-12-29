@@ -8,16 +8,27 @@ export function waLink(text) {
   return `https://wa.me/${CLINIC.whatsapp}?text=${encodeURIComponent(text)}`
 }
 
-/** Mensaje de confirmación de la cita, con servicio, fecha, hora y clínica */
-export function bookingMessage({ serviceId, date, time, name }, lang) {
+/** Mensaje de confirmación de la cita: servicio, fecha, hora, doctor y clínica */
+export function bookingMessage({ serviceId, date, time, name, doctorId }, lang) {
   const service = SERVICES.find((s) => s.id === serviceId)
   const sName = lang === 'en' ? service?.en : service?.es
   const fecha = fmtDate(date, lang)
   const clinicName = lang === 'en' ? CLINIC.name.en : CLINIC.name.es
+  const doctor = DOCTOR_NAMES[doctorId]
+  const withDoctor = doctor
+    ? lang === 'en'
+      ? ` with ${doctor.en}`
+      : ` con ${doctor.es}`
+    : ''
   if (lang === 'en') {
-    return `Hello ${clinicName}, I just booked an appointment: ${sName} on ${fecha} at ${fmtTime(time, 'en')}. — ${name}`
+    return `Hello ${clinicName}, I just booked an appointment: ${sName}${withDoctor} on ${fecha} at ${fmtTime(time, 'en')}. — ${name}`
   }
-  return `Hola ${clinicName}, acabo de agendar una cita: ${sName} el ${fecha} a las ${fmtTime(time, 'es')}. — ${name}`
+  return `Hola ${clinicName}, acabo de agendar una cita: ${sName}${withDoctor} el ${fecha} a las ${fmtTime(time, 'es')}. — ${name}`
+}
+
+const DOCTOR_NAMES = {
+  'dra-rivas': { es: 'la Dra. Rivas', en: 'Dr. Rivas' },
+  'dr-molina': { es: 'el Dr. Molina', en: 'Dr. Molina' },
 }
 
 /** Recordatorio: sin datos clínicos, solo fecha, hora y clínica (CU-04) */

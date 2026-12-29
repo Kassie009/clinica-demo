@@ -257,6 +257,9 @@ export const SCHEDULE = {
 }
 
 export const DEMO_ACCOUNTS = {
+  // Dueño/a: ve todo el negocio (agenda completa, reportes, configuración)
   doctor: { email: 'doctor@demo.mx', password: 'demo123', role: 'doctor', name: 'Dra. Fernanda' },
+  // Doctor con cuenta propia: solo ve su agenda y sus pacientes
+  doctor2: { email: 'molina@demo.mx', password: 'demo123', role: 'doctor', name: 'Dr. Molina', doctorId: 'dr-molina' },
   recepcion: { email: 'recepcion@demo.mx', password: 'demo123', role: 'recepcion', name: 'Ana, recepción' },
 }

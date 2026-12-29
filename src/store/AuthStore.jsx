@@ -26,7 +26,8 @@ export function AuthProvider({ children }) {
           (a) => a.email === email.trim().toLowerCase() && a.password === password,
         )
         if (!match) return false
-        const u = { email: match.email, role: match.role, name: match.name }
+        // doctorId: en un despliegue Premier filtra la agenda por doctor
+        const u = { email: match.email, role: match.role, name: match.name, doctorId: match.doctorId || null }
         setUser(u)
         sessionStorage.setItem(KEY, JSON.stringify(u))
         return true

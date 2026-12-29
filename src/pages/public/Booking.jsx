@@ -6,7 +6,7 @@ import { useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useLang } from '../../i18n'
 import { useStore } from '../../store/AppStore'
-import { SERVICES, REASONS } from '../../data/clinic'
+import { SERVICES, REASONS, DOCTORS } from '../../data/clinic'
 import { freeSlots, nextOpenDays, fromISODate, isClinicOpen } from '../../utils/calendar'
 import { fmtDate, fmtTime, waLink, bookingMessage } from '../../utils/whatsapp'
 import Stepper from '../../components/Stepper'
@@ -23,6 +23,7 @@ export default function Booking() {
 
   const [step, setStep] = useState(0)
   const [serviceId, setServiceId] = useState(params.get('service') || null)
+  const [doctorId, setDoctorId] = useState(params.get('doctor') || null) // opcional
   const [date, setDate] = useState(null)
   const [time, setTime] = useState(null)
   const [form, setForm] = useState({ name: '', phone: '', reason: '', consent: false })
@@ -74,6 +75,7 @@ export default function Booking() {
       consent: form.consent,
       duration: service.duration,
       price: service.from,
+      doctorId,
     })
     apptIdRef.current = appt.id
   }
@@ -120,6 +122,7 @@ export default function Booking() {
           <div className="mt-6 space-y-2 rounded-2xl bg-surface-2 p-4 text-left text-sm">
             <Row label={t('bk.service')} value={service[lang]} />
             <Row label={t('bk.date')} value={`${fmtDate(done.date, lang)} · ${fmtTime(done.time, lang)}`} />
+            <Row label={t('bk.doctor')} value={DOCTORS.find((d) => d.id === doctorId)?.name || t('bk.doctorAny')} />
             <Row label={t('bk.patient')} value={done.name} />
             <Row label={t('bk.reasonLabel')} value={done.reason} />
           </div>
@@ -288,6 +291,23 @@ export default function Booking() {
                 ))}
               </div>
             )}
+
+            {/* Doctor (opcional): preseleccionado si llega desde su tarjeta */}
+            {time && (
+              <div className="mt-5">
+                <p className="text-xs font-semibold text-navy-700">{t('bk.doctor')}</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <ChipDoctor active={!doctorId} onClick={() => setDoctorId(null)}>
+                    {t('bk.doctorAny')}
+                  </ChipDoctor>
+                  {DOCTORS.map((d) => (
+                    <ChipDoctor key={d.id} active={doctorId === d.id} onClick={() => setDoctorId(d.id)}>
+                      {d.name}
+                    </ChipDoctor>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -366,9 +386,11 @@ export default function Booking() {
   function ConfirmStep() {
     // CU-01: al entrar a la confirmación se valida que el hueco siga libre
     const slotValid = freeSlots(date, service.duration, store.appointments, apptIdRef.current).includes(time)
+    const doctor = DOCTORS.find((d) => d.id === doctorId)
     const summary = [
       [t('bk.service'), service?.[lang]],
       [t('bk.date'), `${fmtDate(date, lang)} · ${fmtTime(time, lang)}`],
+      [t('bk.doctor'), doctor?.name || t('bk.doctorAny')],
       [t('bk.patient'), form.name],
       [t('bk.phone'), form.phone],
       [t('bk.reasonLabel'), form.reason || REASONS[lang][0]],
@@ -409,7 +431,7 @@ export default function Booking() {
         )}
 
         <a
-          href={waLink(bookingMessage({ serviceId, date, time, name: form.name }, lang))}
+          href={waLink(bookingMessage({ serviceId, date, time, name: form.name, doctorId }, lang))}
           target="_blank"
           rel="noreferrer"
           onClick={(e) => {
@@ -429,6 +451,20 @@ export default function Booking() {
       </div>
     )
   }
+}
+
+function ChipDoctor({ active, onClick, children }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+        active ? 'bg-navy-950 text-white' : 'bg-navy-50 text-navy-700 hover:bg-navy-100'
+      }`}
+    >
+      {children}
+    </button>
+  )
 }
 
 function Row({ label, value }) {

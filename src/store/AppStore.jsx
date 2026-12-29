@@ -3,7 +3,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { SERVICES, REASONS } from '../data/clinic'
-import { addDays, toISODate, isClinicOpen } from '../utils/calendar'
+import { addDays, toISODate, isClinicOpen, fromISODate } from '../utils/calendar'
 
 // v2: servicios individuales (resinas/extracción/endodoncia/urgencias) en lugar de "otros"
 const KEY = 'onvexa_demo_state_v2'
@@ -14,12 +14,12 @@ function seed() {
   // Si hoy es domingo se siembran las citas del lunes para que la demo siempre tenga datos.
   const day0 = isClinicOpen(today) ? today : addDays(today, 1)
   const base = [
-    { serviceId: 'consulta', time: '09:00', status: 'confirmada', recordado: true, duration: 30, price: 350, name: NAMES[0], phone: '+52 633 111 1111' },
-    { serviceId: 'limpieza', time: '10:00', status: 'confirmada', recordado: true, duration: 45, price: 650, name: NAMES[1], phone: '+52 633 222 2222' },
-    { serviceId: 'ortodoncia', time: '11:00', status: 'pendiente', recordado: false, duration: 60, price: 8500, name: NAMES[2], phone: '+52 633 333 3333' },
-    { serviceId: 'blanqueamiento', time: '12:00', status: 'pendiente', recordado: false, duration: 60, price: 2800, name: NAMES[3], phone: '+52 633 444 4444' },
-    { serviceId: 'consulta', time: '16:00', status: 'confirmada', recordado: false, duration: 30, price: 350, name: NAMES[4], phone: '+52 633 555 5555' },
-    { serviceId: 'limpieza', time: '10:30', status: 'confirmada', recordado: false, duration: 45, price: 650, name: NAMES[5], phone: '+52 633 666 6666' },
+    { serviceId: 'consulta', time: '09:00', status: 'confirmada', recordado: true, duration: 30, price: 350, name: NAMES[0], phone: '+52 633 111 1111', doctorId: 'dra-rivas' },
+    { serviceId: 'limpieza', time: '10:00', status: 'confirmada', recordado: true, duration: 45, price: 650, name: NAMES[1], phone: '+52 633 222 2222', doctorId: 'dr-molina' },
+    { serviceId: 'ortodoncia', time: '11:00', status: 'pendiente', recordado: false, duration: 60, price: 8500, name: NAMES[2], phone: '+52 633 333 3333', doctorId: 'dr-molina' },
+    { serviceId: 'blanqueamiento', time: '12:00', status: 'pendiente', recordado: false, duration: 60, price: 2800, name: NAMES[3], phone: '+52 633 444 4444', doctorId: 'dra-rivas' },
+    { serviceId: 'consulta', time: '16:00', status: 'confirmada', recordado: false, duration: 30, price: 350, name: NAMES[4], phone: '+52 633 555 5555', doctorId: 'dra-rivas' },
+    { serviceId: 'limpieza', time: '10:30', status: 'confirmada', recordado: false, duration: 45, price: 650, name: NAMES[5], phone: '+52 633 666 6666', doctorId: 'dr-molina' },
   ]
   const appointments = base.map((b, i) => ({
     id: `seed-${i}`,
@@ -43,6 +43,7 @@ function seed() {
     phone: '+52 633 777 7777',
     reason: REASONS.es[1],
     consent: true,
+    doctorId: 'dra-rivas',
     createdAt: Date.now(),
   })
   // Visitas previas de María y Carlos: deja 2 pacientes recurrentes en los KPIs
@@ -61,6 +62,7 @@ function seed() {
       phone: '+52 633 111 1111',
       reason: REASONS.es[3],
       consent: true,
+      doctorId: 'dr-molina',
       createdAt: Date.now() - 21 * 86400_000,
     },
     {
@@ -76,9 +78,29 @@ function seed() {
       phone: '+52 633 222 2222',
       reason: REASONS.es[0],
       consent: true,
+      doctorId: 'dra-rivas',
       createdAt: Date.now() - 21 * 86400_000,
     },
   )
+  // Una no-asistida dentro de la semana actual (lunes) para el KPI
+  const todayD = fromISODate(toISODate(new Date()))
+  const monday = toISODate(new Date(todayD.getFullYear(), todayD.getMonth(), todayD.getDate() - (todayD.getDay() + 6) % 7))
+  appointments.push({
+    id: 'seed-h3',
+    date: monday,
+    time: '17:00',
+    serviceId: 'consulta',
+    duration: 30,
+    price: 350,
+    status: 'no_asistio',
+    recordado: true,
+    name: 'Raúl Sández',
+    phone: '+52 633 888 8888',
+    reason: REASONS.es[1],
+    consent: true,
+    doctorId: 'dra-rivas',
+    createdAt: Date.now() - 4 * 86400_000,
+  })
   return appointments
 }
 
@@ -154,7 +176,7 @@ export function StoreProvider({ children }) {
         const p = map.get(key)
         p.name = a.name || p.name
         p.consent = a.consent
-        p.visits.push({ date: a.date, serviceId: a.serviceId, status: a.status })
+        p.visits.push({ date: a.date, serviceId: a.serviceId, status: a.status, doctorId: a.doctorId })
       }
       return [...map.values()].map((p) => ({
         ...p,
