@@ -45,6 +45,40 @@ function seed() {
     consent: true,
     createdAt: Date.now(),
   })
+  // Visitas previas de María y Carlos: deja 2 pacientes recurrentes en los KPIs
+  const prev = toISODate(new Date(Date.now() - 21 * 86400_000))
+  appointments.push(
+    {
+      id: 'seed-h1',
+      date: prev,
+      time: '10:00',
+      serviceId: 'limpieza',
+      duration: 45,
+      price: 650,
+      status: 'completada',
+      recordado: true,
+      name: NAMES[0],
+      phone: '+52 633 111 1111',
+      reason: REASONS.es[3],
+      consent: true,
+      createdAt: Date.now() - 21 * 86400_000,
+    },
+    {
+      id: 'seed-h2',
+      date: prev,
+      time: '11:00',
+      serviceId: 'resinas',
+      duration: 45,
+      price: 600,
+      status: 'completada',
+      recordado: true,
+      name: NAMES[1],
+      phone: '+52 633 222 2222',
+      reason: REASONS.es[0],
+      consent: true,
+      createdAt: Date.now() - 21 * 86400_000,
+    },
+  )
   return appointments
 }
 

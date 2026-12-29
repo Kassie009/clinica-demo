@@ -29,9 +29,24 @@ function scrollToHash() {
 export default function PublicLayout() {
   const { t, lang } = useLang()
   const [open, setOpen] = useState(false)
+  const [progress, setProgress] = useState(0)
+  const [scrolled, setScrolled] = useState(false)
   const location = useLocation()
 
   useEffect(scrollToHash, [location])
+
+  // Barra de progreso de lectura + sombra del header al hacer scroll
+  useEffect(() => {
+    const onScroll = () => {
+      const h = document.documentElement
+      const max = h.scrollHeight - h.clientHeight
+      setProgress(max > 0 ? h.scrollTop / max : 0)
+      setScrolled(h.scrollTop > 8)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    onScroll()
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   const navItem = (item, cls) =>
     item.hash ? (
@@ -46,20 +61,30 @@ export default function PublicLayout() {
 
   return (
     <div className="flex min-h-dvh flex-col">
+      {/* Progreso de lectura */}
+      <div
+        className="fixed left-0 right-0 top-0 z-50 h-[2px] origin-left bg-gradient-to-r from-gold-400 to-gold-500"
+        style={{ transform: `scaleX(${progress})` }}
+      />
+
       {/* Demo marcada visiblemente (regla de demo de Onvexa) */}
-      <div className="bg-navy-950 px-4 py-1.5 text-center text-xs font-medium tracking-wide text-navy-100 sm:text-sm">
+      <div className="bg-navy-950 px-4 py-1.5 text-center text-[11px] font-medium tracking-[0.08em] text-navy-200/90 sm:text-xs">
         {t('demo.badge')}
       </div>
 
-      <header className="sticky top-0 z-40 border-b border-navy-100 bg-white/90 backdrop-blur">
+      <header
+        className={`sticky top-0 z-40 border-b bg-white/90 backdrop-blur-md transition-shadow duration-300 ${
+          scrolled ? 'border-navy-100 shadow-[0_10px_30px_-18px_rgba(16,26,61,0.35)]' : 'border-transparent'
+        }`}
+      >
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
           <Link to="/" aria-label={t('brand.name')}>
             <Logo />
           </Link>
 
-          <nav className="hidden items-center gap-6 text-sm font-medium text-navy-800 md:flex">
+          <nav className="hidden items-center gap-7 text-sm font-medium text-navy-800 md:flex">
             {NAV.map((item) =>
-              navItem(item, 'transition hover:text-navy-500'),
+              navItem(item, 'nav-link transition hover:text-navy-950'),
             )}
           </nav>
 
@@ -67,7 +92,7 @@ export default function PublicLayout() {
             <LanguageSwitch />
             <Link
               to="/agendar"
-              className="hidden rounded-full bg-navy-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-navy-700 sm:block"
+              className="hidden rounded-full bg-navy-950 px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_25px_-12px_rgba(16,26,61,0.55)] transition hover:bg-navy-800 sm:block"
             >
               {t('cta.book')}
             </Link>
@@ -101,35 +126,37 @@ export default function PublicLayout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-navy-100 bg-surface-2">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm md:grid-cols-4">
-          <div className="space-y-3">
-            <Logo />
-            <p className="text-navy-700">{CLINIC.city}</p>
+      <footer className="bg-navy-950 text-navy-200">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 text-sm md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+          <div className="space-y-4">
+            <Logo light />
+            <p className="max-w-xs leading-relaxed text-navy-300">{CLINIC.city}</p>
+            <p className="text-navy-300">{CLINIC.phone}</p>
           </div>
           <div>
-            <p className="mb-2 font-semibold text-navy-900">{t('nav.services')}</p>
-            <ul className="space-y-1.5 text-navy-700">
-              <li><Link to="/agendar" className="hover:text-navy-500">{t('cta.book')}</Link></li>
-              <li><Link to="/#servicios" className="hover:text-navy-500">{t('services.title')}</Link></li>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-400">{t('nav.services')}</p>
+            <ul className="mt-4 space-y-2.5">
+              <li><Link to="/agendar" className="transition hover:text-gold-300">{t('cta.book')}</Link></li>
+              <li><Link to="/#servicios" className="transition hover:text-gold-300">{t('services.title')}</Link></li>
+              <li><Link to="/#profesionales" className="transition hover:text-gold-300">{t('nav.professionals')}</Link></li>
             </ul>
           </div>
           <div>
-            <p className="mb-2 font-semibold text-navy-900">{t('contact.title')}</p>
-            <ul className="space-y-1.5 text-navy-700">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-400">{t('contact.title')}</p>
+            <ul className="mt-4 space-y-2.5 text-navy-300">
               <li>{CLINIC.phone}</li>
               <li>{CLINIC.email}</li>
             </ul>
           </div>
           <div>
-            <p className="mb-2 font-semibold text-navy-900">{t('footer.privacy')}</p>
-            <ul className="space-y-1.5 text-navy-700">
-              <li><Link to="/aviso-privacidad" className="hover:text-navy-500">{t('footer.privacy')}</Link></li>
-              <li><Link to="/tablero/login" className="hover:text-navy-500">{t('footer.board')}</Link></li>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-400">{t('footer.privacy')}</p>
+            <ul className="mt-4 space-y-2.5">
+              <li><Link to="/aviso-privacidad" className="transition hover:text-gold-300">{t('footer.privacy')}</Link></li>
+              <li><Link to="/tablero/login" className="transition hover:text-gold-300">{t('footer.board')}</Link></li>
             </ul>
           </div>
         </div>
-        <div className="border-t border-navy-100 px-4 py-4 text-center text-xs text-navy-600">
+        <div className="border-t border-white/10 px-4 py-5 text-center text-xs text-navy-300/80">
           © {new Date().getFullYear()} {t('brand.name')} · {t('footer.demo')} · {t('footer.rights')}
         </div>
       </footer>
@@ -139,7 +166,7 @@ export default function PublicLayout() {
         href={waLink(genericContactMessage(lang))}
         target="_blank"
         rel="noreferrer"
-        className="fixed bottom-20 right-4 z-40 flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-green-600/30 transition hover:brightness-105 md:bottom-6"
+        className="fixed bottom-20 right-4 z-40 flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-sm font-semibold text-white shadow-[0_14px_30px_-10px_rgba(37,211,102,0.55)] transition hover:brightness-105 md:bottom-6"
         aria-label="WhatsApp"
       >
         <WhatsAppGlyph className="h-5 w-5" />

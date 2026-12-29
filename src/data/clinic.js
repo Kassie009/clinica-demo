@@ -162,15 +162,35 @@ export const DOCTORS = [
     id: 'dra-rivas',
     name: 'Dra. María Fernanda Rivas',
     specialty: { es: 'Odontología general', en: 'General dentistry' },
-    license: { es: 'Céd. prof. ficticia 1234567', en: 'Fictional license 1234567' },
+    bio: {
+      es: 'Egresada de la UNISON con 8 años en consulta privada. Especialista en odontopediatría y atención a pacientes de la región de Yuma.',
+      en: 'UNISON graduate with 8 years in private practice. Focused on pediatric dentistry and care for patients from the Yuma area.',
+    },
     photo: '/dra.jpg',
   },
   {
     id: 'dr-molina',
     name: 'Dr. Andrés Molina',
     specialty: { es: 'Ortodoncia', en: 'Orthodontics' },
-    license: { es: 'Céd. prof. ficticia 7654321', en: 'Fictional license 7654321' },
+    bio: {
+      es: 'Certificado en ortodoncia correctiva con 6 años de práctica. Brackets metálicos, estéticos y alineadores, con seguimiento mensual.',
+      en: 'Certified in corrective orthodontics with 6 years of practice. Metal and ceramic braces, plus clear aligners, with monthly follow-up.',
+    },
     photo: '/dr.jpg',
+  },
+]
+
+// Personal de recepción (solo para la demo del tablero)
+export const STAFF = [
+  {
+    id: 'ana-recepcion',
+    name: 'Ana Ruiz',
+    role: { es: 'Recepción', en: 'Front desk' },
+    bio: {
+      es: 'Coordina agenda, confirmaciones por WhatsApp y la bienvenida de pacientes de primera vez.',
+      en: 'Coordinates the schedule, WhatsApp confirmations and first-time patient welcome.',
+    },
+    photo: '/dra.jpg',
   },
 ]
 

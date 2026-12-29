@@ -1,4 +1,4 @@
-// Logotipo de la demo: diente en contenedor redondeado + nombre
+// Logotipo de la demo: diente en contenedor redondeado + nombre en serif
 export function ToothIcon({ className = 'h-6 w-6' }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
@@ -12,14 +12,18 @@ export function Logo({ light = false, compact = false }) {
     <div className="flex items-center gap-2.5">
       <span
         className={`grid h-10 w-10 place-items-center rounded-xl ${
-          light ? 'bg-white text-navy-900' : 'bg-navy-900 text-white'
+          light ? 'bg-white text-navy-950' : 'bg-navy-950 text-white'
         }`}
       >
         <ToothIcon className="h-6 w-6" />
       </span>
       {!compact && (
-        <span className={`text-lg font-bold tracking-tight ${light ? 'text-white' : 'text-navy-900'}`}>
-          Clínica Dental <span className={light ? '' : 'text-navy-600'}>Demo</span>
+        <span
+          className={`font-display text-xl font-semibold tracking-tight ${
+            light ? 'text-white' : 'text-navy-950'
+          }`}
+        >
+          Clínica Dental <span className={light ? 'text-gold-300' : 'text-gold-500'}>Demo</span>
         </span>
       )}
     </div>

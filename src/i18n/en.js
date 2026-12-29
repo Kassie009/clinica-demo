@@ -14,6 +14,9 @@ export const en = {
 
   // Hero
   'hero.tag': 'Demo Dental Clinic',
+  'hero.eyebrow': 'Complete dental care',
+  'hero.next.title': "Today's availability",
+  'hero.next.book': 'Book',
   'hero.title1': 'Your smile,',
   'hero.title2': 'our priority',
   'hero.sub': 'Book your appointment online and get the best care',
@@ -24,14 +27,18 @@ export const en = {
   'hero.f3': 'WhatsApp confirmation',
 
   // Services
+  'services.eyebrow': 'Treatments',
   'services.title': 'Our services',
   'services.subtitle': 'Real duration and starting price for every service — no surprises',
   'services.from': 'From',
   'services.min': 'min',
   'services.includes': 'What it includes',
   'services.book': 'Book this service',
+  'doctors.bookWith': 'Book with this doctor',
+  'doctors.askBooking': 'Would you like to book your appointment with this doctor? We will take you to the booking flow.',
 
   // US patients
+  'us.eyebrow': 'International patients',
   'us.title': 'Coming from the US? Here is how it works',
   'us.subtitle': 'We serve patients from Yuma and all over Arizona, minutes from the border',
   'us.s1.title': 'Book online',
@@ -43,17 +50,20 @@ export const en = {
   'us.step': 'Step',
 
   // Reviews
+  'reviews.eyebrow': 'Testimonials',
   'reviews.title': 'What our patients say',
   'reviews.note': 'Sample reviews for the demo',
   'reviews.stars': 'stars',
 
   // Insurance & payment
+  'insurance.eyebrow': 'Payment options',
   'insurance.title': 'Insurance and payment methods',
   'insurance.subtitle': 'We accept these insurers and payment methods. No online payments are taken.',
   'insurance.ins': 'Insurers',
   'insurance.pay': 'Payment methods',
 
   // Contact
+  'contact.eyebrow': 'Visit us',
   'contact.title': 'Contact and hours',
   'contact.address': 'Address',
   'contact.phone': 'Phone',
@@ -155,6 +165,8 @@ export const en = {
   'db.role.recepcion': 'Reception',
 
   // Agenda
+  'bell.title': "Today's appointments to handle",
+  'bell.empty': 'All caught up. No pending appointments today.',
   'ag.today': 'Today',
   'ag.view.day': 'Day',
   'ag.view.week': 'Week',
@@ -163,8 +175,14 @@ export const en = {
   'ag.closedDay': 'The clinic is closed this day',
   'ag.summary': 'Summary',
   'ag.weekCount': 'Appointments this week',
+  'ag.new': 'New appointment',
   'ag.incomeToday': 'Estimated income today',
   'ag.confirmedPct': 'Confirmed appointments',
+  'ag.occupancy': "Today's occupancy",
+  'ag.openSlots': '{n} slots open',
+  'ag.recurring': 'Recurring patients',
+  'ag.recurringNote': '2 or more visits on record',
+  'ag.newThisWeek': 'New this week',
   'ag.incomeNote': 'Only the doctor or owner sees this figure',
   'ag.weekOf': 'Week of',
   'ag.emptyWeek': 'No appointments this week',
@@ -202,6 +220,7 @@ export const en = {
   'pa.visits': 'Visits',
   'pa.lastVisit': 'Last visit',
   'pa.history': 'Visit history',
+  'pa.recurring': 'Recurring',
   'pa.empty': 'No patients registered yet',
   'pa.yes': 'Yes',
   'pa.date': 'Date',
@@ -233,6 +252,21 @@ export const en = {
   'rp.premier': 'Available in the Premier version',
   'rp.text':
     'Reports by period, doctor and service, and agenda export. Reports contain appointment data only, never clinical notes.',
+  'rp.demoOn': 'Enable for demonstration',
+  'rp.demoOff': 'Disable (demo mode)',
+  'rp.demoToggle': 'Team demo view — not part of the current scope',
+  'rp.demoNote':
+    'Demo mode active: this screen is Premier and is only shown to present the feature to the team.',
+  'rp.period': 'Period',
+  'rp.from': 'From',
+  'rp.total': 'Appointments in period',
+  'rp.confirmed': 'Confirmed',
+  'rp.cancelled': 'Cancelled',
+  'rp.income': 'Estimated income',
+  'rp.table': 'Agenda detail',
+  'rp.status': 'Status',
+  'rp.export': 'Export CSV',
+  'rp.empty': 'No appointments in the selected period',
 
   // Utilities
   'month.1': 'January', 'month.2': 'February', 'month.3': 'March', 'month.4': 'April',

@@ -14,6 +14,9 @@ export const es = {
 
   // Hero
   'hero.tag': 'Clínica Dental Demo',
+  'hero.eyebrow': 'Odontología integral',
+  'hero.next.title': 'Disponibilidad hoy',
+  'hero.next.book': 'Reservar',
   'hero.title1': 'Tu sonrisa,',
   'hero.title2': 'nuestra prioridad',
   'hero.sub': 'Agenda tu cita en línea y recibe la mejor atención',
@@ -24,14 +27,18 @@ export const es = {
   'hero.f3': 'Confirmación por WhatsApp',
 
   // Servicios
+  'services.eyebrow': 'Tratamientos',
   'services.title': 'Nuestros servicios',
   'services.subtitle': 'Duración real de cada servicio y precio desde — sin sorpresas al llegar',
   'services.from': 'Desde',
   'services.min': 'min',
   'services.includes': 'Qué incluye',
   'services.book': 'Agendar este servicio',
+  'doctors.bookWith': 'Agendar con este doctor',
+  'doctors.askBooking': '¿Quieres agendar tu cita con este doctor? Te llevamos al flujo de agendado.',
 
   // Pacientes de EE. UU.
+  'us.eyebrow': 'Pacientes internacionales',
   'us.title': '¿Vienes de EE. UU.? Así funciona',
   'us.subtitle': 'Atendemos pacientes de Yuma y de todo Arizona, a minutos de la frontera',
   'us.s1.title': 'Agenda en línea',
@@ -43,17 +50,20 @@ export const es = {
   'us.step': 'Paso',
 
   // Reseñas
+  'reviews.eyebrow': 'Testimonios',
   'reviews.title': 'Lo que dicen nuestros pacientes',
   'reviews.note': 'Reseñas de ejemplo para la demo',
   'reviews.stars': 'estrellas',
 
   // Seguros y formas de pago
+  'insurance.eyebrow': 'Facilidades de pago',
   'insurance.title': 'Seguros y formas de pago',
   'insurance.subtitle': 'Aceptamos estas aseguradoras y formas de pago. No se cobran pagos en línea.',
   'insurance.ins': 'Aseguradoras',
   'insurance.pay': 'Formas de pago',
 
   // Contacto
+  'contact.eyebrow': 'Visítanos',
   'contact.title': 'Contacto y horarios',
   'contact.address': 'Dirección',
   'contact.phone': 'Teléfono',
@@ -144,6 +154,7 @@ export const es = {
   'login.recovery': '¿Olvidaste tu contraseña? Recuperación por correo.',
 
   // Tablero: navegación
+  'db.welcomeTitle': 'Agenda de hoy',
   'db.agenda': 'Agenda',
   'db.patients': 'Pacientes',
   'db.services': 'Servicios',
@@ -155,6 +166,8 @@ export const es = {
   'db.role.recepcion': 'Recepción',
 
   // Agenda
+  'bell.title': 'Citas de hoy por atender',
+  'bell.empty': 'Todo al día. No hay citas pendientes hoy.',
   'ag.today': 'Hoy',
   'ag.view.day': 'Día',
   'ag.view.week': 'Semana',
@@ -163,8 +176,14 @@ export const es = {
   'ag.closedDay': 'La clínica no abre este día',
   'ag.summary': 'Resumen',
   'ag.weekCount': 'Citas de la semana',
+  'ag.new': 'Nueva cita',
   'ag.incomeToday': 'Ingresos estimados hoy',
   'ag.confirmedPct': 'Citas confirmadas',
+  'ag.occupancy': 'Ocupación del día',
+  'ag.openSlots': '{n} huecos libres',
+  'ag.recurring': 'Pacientes recurrentes',
+  'ag.recurringNote': '2 o más visitas registradas',
+  'ag.newThisWeek': 'Nuevos esta semana',
   'ag.incomeNote': 'Solo el doctor o dueño ve esta cifra',
   'ag.weekOf': 'Semana del',
   'ag.emptyWeek': 'Sin citas esta semana',
@@ -202,6 +221,7 @@ export const es = {
   'pa.visits': 'Visitas',
   'pa.lastVisit': 'Última visita',
   'pa.history': 'Historial de visitas',
+  'pa.recurring': 'Recurrente',
   'pa.empty': 'Aún no hay pacientes registrados',
   'pa.yes': 'Sí',
   'pa.date': 'Fecha',
@@ -233,6 +253,21 @@ export const es = {
   'rp.premier': 'Disponible en la versión Premier',
   'rp.text':
     'Reportes por periodo, doctor y servicio, y exportación de la agenda. Los reportes contienen solo datos de agenda, nunca notas clínicas.',
+  'rp.demoOn': 'Habilitar para demostración',
+  'rp.demoOff': 'Deshabilitar (modo demo)',
+  'rp.demoToggle': 'Vista de demostración del equipo — no forma parte del alcance actual',
+  'rp.demoNote':
+    'Modo demostración activo: esta pantalla es Premier y solo se muestra para presentar la funcionalidad al equipo.',
+  'rp.period': 'Periodo',
+  'rp.from': 'Desde',
+  'rp.total': 'Citas del periodo',
+  'rp.confirmed': 'Confirmadas',
+  'rp.cancelled': 'Canceladas',
+  'rp.income': 'Ingresos estimados',
+  'rp.table': 'Detalle de la agenda',
+  'rp.status': 'Estado',
+  'rp.export': 'Exportar CSV',
+  'rp.empty': 'Sin citas en el periodo seleccionado',
 
   // Utilidades
   'month.1': 'enero', 'month.2': 'febrero', 'month.3': 'marzo', 'month.4': 'abril',

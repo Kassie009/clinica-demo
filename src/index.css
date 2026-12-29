@@ -1,7 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  /* Identidad visual: azul marino profundo + azul de acento sobre superficies claras */
+  /* Identidad visual: azul marino profundo + acento dorado, titulares serif */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+
   --color-navy-50: #eef3fb;
   --color-navy-100: #dfe8f7;
   --color-navy-200: #c4d3ef;
@@ -13,8 +16,19 @@
   --color-navy-800: #1b2a5e;
   --color-navy-900: #16224e;
   --color-navy-950: #101a3d;
+  --color-gold-100: #f3ead7;
+  --color-gold-200: #e7d7b5;
+  --color-gold-300: #d9c193;
+  --color-gold-400: #c9ad7c;
+  --color-gold-500: #b8955f;
+  --color-gold-600: #9a7a4a;
   --color-surface: #f1f5fb;
   --color-surface-2: #f7f9fd;
+}
+
+::selection {
+  background: var(--color-gold-300);
+  color: var(--color-navy-950);
 }
 
 html {
@@ -23,15 +37,17 @@ html {
   font-size: 17px;
 }
 
-/* Animaciones reveal: los bloques entran suavemente al hacer scroll */
+/* Animaciones reveal: entrada suave con desenfoque, al hacer scroll */
 .reveal {
   opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.55s ease, transform 0.55s ease;
+  transform: translateY(16px);
+  filter: blur(6px);
+  transition: opacity 0.6s ease, transform 0.6s ease, filter 0.6s ease;
 }
 .reveal.is-visible {
   opacity: 1;
   transform: none;
+  filter: none;
 }
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -40,8 +56,49 @@ html {
   .reveal {
     opacity: 1;
     transform: none;
+    filter: none;
     transition: none;
   }
+}
+
+/* Zoom lento del hero (ken burns) */
+@keyframes kenburns {
+  0% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1.12);
+  }
+}
+.hero-ken {
+  animation: kenburns 26s ease-in-out infinite alternate;
+  transform-origin: 70% 50%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-ken {
+    animation: none;
+  }
+}
+
+/* Subrayado animado del menú principal */
+.nav-link {
+  position: relative;
+}
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  height: 1.5px;
+  width: 100%;
+  background: var(--color-gold-500);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.3s ease;
+}
+.nav-link:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
 }
 
 body {
